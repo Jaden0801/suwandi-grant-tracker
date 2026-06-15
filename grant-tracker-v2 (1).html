@@ -1,0 +1,859 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Grant Tracker — Suwandi Foundation</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&family=DM+Serif+Display&display=swap" rel="stylesheet">
+<style>
+:root {
+  /* Suwandi website palette */
+  --teal:       #2AADA0;   /* primary — header, buttons, accents */
+  --teal-dark:  #228F84;   /* hover state */
+  --teal-pale:  #EAF6F5;   /* row hover, light bg */
+  --teal-muted: #B8E0DC;   /* borders, chips */
+  --olive:      #8AAD2A;   /* secondary — links, subscribe btn */
+  --olive-pale: #F2F7E6;
+  --red-logo:   #8B1E1E;   /* ONLY for logo wordmark */
+
+  --charcoal:   #1A1A1A;   /* headings */
+  --body:       #3A3A3A;   /* body text */
+  --mid:        #6B6B6B;   /* secondary text */
+  --muted:      #9B9B9B;   /* placeholders, hints */
+  --border:     #E4E4E4;
+  --border-light: #EFEFEF;
+  --bg:         #FFFFFF;
+  --bg-page:    #F7F9F9;   /* slight teal tint on page bg */
+
+  --shadow-sm: 0 1px 3px rgba(0,0,0,0.05);
+  --shadow:    0 2px 10px rgba(0,0,0,0.07);
+  --shadow-lg: 0 8px 28px rgba(0,0,0,0.10);
+  --radius:    8px;
+  --radius-lg: 12px;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  font-family: 'DM Sans', sans-serif;
+  background: var(--bg-page);
+  color: var(--body);
+  min-height: 100vh;
+  font-size: 14px;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ── LOADING ── */
+.loading-screen {
+  position: fixed; inset: 0;
+  background: var(--teal);
+  display: flex; flex-direction: column;
+  align-items: center; justify-content: center;
+  z-index: 999; gap: 16px;
+  transition: opacity 0.35s;
+}
+.loading-screen.hidden { opacity: 0; pointer-events: none; }
+.loading-logo {
+  display: flex; flex-direction: column; align-items: center; gap: 2px;
+}
+.loading-logo-name {
+  font-family: 'DM Serif Display', serif;
+  font-size: 30px; color: white; letter-spacing: 3px;
+}
+.loading-logo-sub {
+  font-size: 10px; color: rgba(255,255,255,0.65);
+  letter-spacing: 3px; text-transform: uppercase;
+}
+.spinner {
+  width: 32px; height: 32px;
+  border: 2px solid rgba(255,255,255,0.3);
+  border-top-color: white;
+  border-radius: 50%;
+  animation: spin 0.75s linear infinite;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* ── HEADER ── */
+.header {
+  background: var(--teal);
+  height: 60px;
+  padding: 0 2rem;
+  display: flex; align-items: center; justify-content: space-between;
+  position: sticky; top: 0; z-index: 50;
+  box-shadow: 0 2px 8px rgba(42,173,160,0.25);
+}
+.brand { display: flex; align-items: center; gap: 10px; }
+.brand-logo {
+  width: 34px; height: 34px;
+  background: rgba(255,255,255,0.15);
+  border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 17px;
+  border: 1.5px solid rgba(255,255,255,0.3);
+}
+.brand-text { display: flex; flex-direction: column; line-height: 1.15; }
+.brand-name {
+  font-family: 'DM Serif Display', serif;
+  font-size: 16px; color: white; letter-spacing: 1px;
+}
+.brand-tag {
+  font-size: 9px; color: rgba(255,255,255,0.65);
+  letter-spacing: 2px; text-transform: uppercase;
+}
+.header-center {
+  font-size: 13px; color: rgba(255,255,255,0.75); font-weight: 400;
+  letter-spacing: 0.5px;
+}
+.btn-add {
+  background: white; color: var(--teal);
+  border: none; border-radius: var(--radius);
+  padding: 7px 16px; font-size: 13px; font-weight: 600;
+  font-family: 'DM Sans', sans-serif;
+  cursor: pointer; transition: all 0.15s;
+  display: flex; align-items: center; gap: 5px;
+}
+.btn-add:hover { background: var(--teal-pale); }
+
+/* ── MAIN ── */
+.main { padding: 1.75rem 2rem; max-width: 1440px; margin: 0 auto; }
+
+/* ── PAGE HEADER ── */
+.page-top { margin-bottom: 1.5rem; display: flex; align-items: flex-end; justify-content: space-between; }
+.page-title { font-family: 'DM Serif Display', serif; font-size: 22px; font-weight: 400; color: var(--charcoal); }
+.page-desc { font-size: 13px; color: var(--mid); margin-top: 3px; }
+.page-badge {
+  font-size: 11px; color: var(--teal); background: var(--teal-pale);
+  border: 1px solid var(--teal-muted); border-radius: 20px;
+  padding: 4px 12px; font-weight: 500;
+}
+
+/* ── STATS ── */
+.stats { display: grid; grid-template-columns: repeat(4,1fr); gap: 12px; margin-bottom: 1.5rem; }
+.stat {
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 1.1rem 1.25rem;
+  box-shadow: var(--shadow-sm);
+  border-top: 3px solid var(--border);
+  transition: border-top-color 0.2s;
+}
+.stat.s1 { border-top-color: var(--teal); }
+.stat.s2 { border-top-color: var(--charcoal); }
+.stat.s3 { border-top-color: var(--olive); }
+.stat.s4 { border-top-color: var(--muted); }
+.stat-label { font-size: 10px; text-transform: uppercase; letter-spacing: 1.2px; color: var(--muted); margin-bottom: 6px; font-weight: 600; }
+.stat-value { font-family: 'DM Serif Display', serif; font-size: 30px; color: var(--charcoal); line-height: 1; }
+.stat-sub { font-size: 11px; color: var(--muted); margin-top: 4px; }
+
+/* ── FILTER BAR ── */
+.filter-bar {
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 0.875rem 1.25rem;
+  margin-bottom: 1.25rem;
+  display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+  box-shadow: var(--shadow-sm);
+}
+.filter-label { font-size: 10px; color: var(--muted); text-transform: uppercase; letter-spacing: 1.2px; font-weight: 600; margin-right: 2px; }
+.search-wrap { position: relative; flex: 1; min-width: 160px; max-width: 210px; }
+.s-icon { position: absolute; left: 9px; top: 50%; transform: translateY(-50%); color: var(--muted); pointer-events: none; }
+.search-wrap input {
+  width: 100%; padding: 7px 10px 7px 30px;
+  border: 1px solid var(--border); border-radius: var(--radius);
+  font-size: 13px; font-family: 'DM Sans', sans-serif;
+  background: var(--bg-page); color: var(--body); outline: none;
+  transition: border-color 0.15s;
+}
+.search-wrap input:focus { border-color: var(--teal); background: white; }
+select {
+  padding: 7px 26px 7px 10px;
+  border: 1px solid var(--border); border-radius: var(--radius);
+  font-size: 13px; font-family: 'DM Sans', sans-serif;
+  background: var(--bg-page); color: var(--body); outline: none;
+  cursor: pointer; appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='11' height='11' viewBox='0 0 24 24' fill='none' stroke='%239B9B9B' stroke-width='2'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat: no-repeat; background-position: right 8px center;
+  transition: border-color 0.15s;
+}
+select:focus { border-color: var(--teal); background-color: white; }
+.btn-reset {
+  font-size: 12px; color: var(--teal); cursor: pointer;
+  background: none; border: none; font-family: 'DM Sans', sans-serif;
+  margin-left: auto; transition: opacity 0.15s;
+}
+.btn-reset:hover { opacity: 0.7; text-decoration: underline; }
+
+/* ── TABLE ── */
+.table-wrap {
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-sm);
+  overflow: hidden;
+}
+.table-topbar {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 0.875rem 1.25rem;
+  border-bottom: 1px solid var(--border-light);
+}
+.table-count { font-size: 12px; color: var(--mid); }
+.table-count strong { color: var(--charcoal); }
+.table-hint { font-size: 11px; color: var(--muted); }
+.table-scroll { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; font-size: 13px; min-width: 860px; }
+thead { background: var(--teal); }
+th {
+  padding: 10px 14px; text-align: left;
+  font-size: 10px; font-weight: 600;
+  color: rgba(255,255,255,0.7);
+  text-transform: uppercase; letter-spacing: 1px;
+  white-space: nowrap; cursor: pointer; user-select: none;
+  transition: color 0.15s;
+}
+th:hover, th.sorted { color: white; }
+td { padding: 12px 14px; border-bottom: 1px solid var(--border-light); vertical-align: middle; }
+tr:last-child td { border-bottom: none; }
+tr.row { cursor: pointer; transition: background 0.1s; }
+tr.row:hover td { background: var(--teal-pale); }
+.td-name { font-weight: 500; color: var(--charcoal); line-height: 1.3; }
+.td-funder { font-size: 11px; color: var(--muted); margin-top: 2px; }
+.td-amount { font-weight: 600; color: var(--teal-dark); white-space: nowrap; }
+.deadline-near { color: #C0392B; font-weight: 600; }
+
+/* ── BADGES — neutral, professional ── */
+.badge {
+  display: inline-flex; align-items: center;
+  padding: 2px 8px; border-radius: 4px;
+  font-size: 11px; font-weight: 600;
+  white-space: nowrap; letter-spacing: 0.2px;
+}
+.b-high   { background: #EAF6F5; color: #1A7A72; border: 1px solid var(--teal-muted); }
+.b-medium { background: #F4F7EC; color: #5A7A1A; border: 1px solid #C8D8A0; }
+.b-low    { background: #F5F5F5; color: #555;    border: 1px solid #D8D8D8; }
+.b-cannot { background: #FBF3F3; color: #8B3030; border: 1px solid #DDB8B8; }
+
+.status-wrap { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; color: var(--mid); }
+.dot { width: 6px; height: 6px; border-radius: 50%; flex-shrink: 0; }
+.d-research  { background: #C0C0C0; }
+.d-eligible  { background: var(--teal); }
+.d-progress  { background: var(--olive); }
+.d-submitted { background: #4A7AB5; }
+.d-awarded   { background: #2E7D32; }
+.d-rejected  { background: #8B3030; }
+
+.chip {
+  display: inline-block; padding: 2px 7px;
+  border-radius: 4px; font-size: 11px;
+  background: var(--teal-pale); color: var(--teal-dark);
+  border: 1px solid var(--teal-muted);
+  white-space: nowrap;
+}
+.empty { padding: 4rem 2rem; text-align: center; color: var(--muted); }
+.empty p { font-size: 14px; margin-top: 1rem; }
+
+/* ── OVERLAY ── */
+.overlay {
+  position: fixed; inset: 0;
+  background: rgba(20,20,20,0.4);
+  z-index: 200; display: none;
+  align-items: flex-start; justify-content: center;
+  padding: 2rem 1rem; overflow-y: auto;
+  backdrop-filter: blur(2px);
+}
+.overlay.open { display: flex; }
+.modal-detail, .modal-form {
+  background: var(--bg); border-radius: var(--radius-lg);
+  width: 100%; margin: auto;
+  box-shadow: var(--shadow-lg);
+  animation: up 0.2s ease;
+}
+.modal-detail { max-width: 600px; }
+.modal-form   { max-width: 680px; }
+@keyframes up { from{opacity:0;transform:translateY(14px)} to{opacity:1;transform:translateY(0)} }
+
+.modal-head {
+  background: var(--teal);
+  padding: 1.25rem 1.5rem;
+  border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+  position: relative;
+}
+.modal-head h2 {
+  font-family: 'DM Serif Display', serif;
+  font-size: 18px; color: white; font-weight: 400;
+  padding-right: 2.5rem; line-height: 1.35; margin-bottom: 8px;
+}
+.modal-x {
+  position: absolute; top: 1rem; right: 1rem;
+  background: rgba(255,255,255,0.15); border: none;
+  color: white; width: 28px; height: 28px;
+  border-radius: 50%; cursor: pointer; font-size: 15px;
+  display: flex; align-items: center; justify-content: center;
+  transition: background 0.15s;
+}
+.modal-x:hover { background: rgba(255,255,255,0.28); }
+
+.modal-body { padding: 1.5rem; max-height: 68vh; overflow-y: auto; }
+.d-section { margin-bottom: 1.25rem; }
+.d-section-title {
+  font-size: 10px; text-transform: uppercase; letter-spacing: 1.2px;
+  color: var(--teal-dark); font-weight: 600;
+  margin-bottom: 8px; padding-bottom: 5px;
+  border-bottom: 1px solid var(--border-light);
+}
+.d-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0.875rem; margin-bottom: 0.875rem; }
+.d-item.full { grid-column: 1/-1; }
+.d-key { font-size: 10px; text-transform: uppercase; letter-spacing: 0.8px; color: var(--muted); font-weight: 600; margin-bottom: 2px; }
+.d-val { font-size: 13px; color: var(--charcoal); }
+.d-box {
+  background: var(--bg-page); border: 1px solid var(--border);
+  border-radius: var(--radius); padding: 10px 12px;
+  font-size: 13px; color: var(--mid);
+  line-height: 1.7; white-space: pre-wrap;
+}
+.modal-foot {
+  display: flex; gap: 8px; justify-content: flex-end;
+  padding: 1rem 1.5rem; border-top: 1px solid var(--border-light);
+}
+
+/* ── FORM ── */
+.form-head {
+  background: var(--teal);
+  padding: 1.1rem 1.5rem;
+  border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+  display: flex; align-items: center; justify-content: space-between;
+}
+.form-head h2 { font-family: 'DM Serif Display', serif; color: white; font-size: 17px; font-weight: 400; }
+.form-body { padding: 1.5rem; max-height: 72vh; overflow-y: auto; }
+.f-section { margin-bottom: 1.5rem; }
+.f-section-title {
+  font-size: 10px; text-transform: uppercase; letter-spacing: 1.2px;
+  color: var(--teal-dark); font-weight: 600;
+  margin-bottom: 10px; padding-bottom: 5px;
+  border-bottom: 1px solid var(--border-light);
+}
+.f-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.f-field { display: flex; flex-direction: column; gap: 4px; }
+.f-field.full { grid-column: 1/-1; }
+.f-field label { font-size: 11px; color: var(--mid); font-weight: 500; }
+.f-field input, .f-field select, .f-field textarea {
+  padding: 8px 11px;
+  border: 1px solid var(--border); border-radius: var(--radius);
+  font-size: 13px; font-family: 'DM Sans', sans-serif;
+  background: var(--bg-page); color: var(--charcoal); outline: none;
+  width: 100%; transition: border-color 0.15s;
+}
+.f-field input:focus, .f-field select:focus, .f-field textarea:focus {
+  border-color: var(--teal); background: white;
+  box-shadow: 0 0 0 2px rgba(42,173,160,0.1);
+}
+.f-field select {
+  appearance: none; cursor: pointer;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='11' height='11' viewBox='0 0 24 24' fill='none' stroke='%239B9B9B' stroke-width='2'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat: no-repeat; background-position: right 9px center; padding-right: 28px;
+}
+.f-field textarea { resize: vertical; min-height: 68px; line-height: 1.6; }
+.req { color: #C0392B; }
+.form-foot {
+  display: flex; gap: 8px; justify-content: flex-end;
+  padding: 1rem 1.5rem; border-top: 1px solid var(--border-light);
+  background: var(--bg-page);
+  border-radius: 0 0 var(--radius-lg) var(--radius-lg);
+}
+
+/* ── BUTTONS ── */
+.btn {
+  padding: 8px 18px; border-radius: var(--radius);
+  font-size: 13px; font-family: 'DM Sans', sans-serif; font-weight: 500;
+  cursor: pointer; border: none; transition: all 0.15s;
+}
+.btn:disabled { opacity: 0.5; cursor: not-allowed; }
+.btn-primary { background: var(--teal); color: white; }
+.btn-primary:hover:not(:disabled) { background: var(--teal-dark); }
+.btn-ghost { background: none; border: 1px solid var(--border); color: var(--mid); }
+.btn-ghost:hover { border-color: var(--body); color: var(--body); }
+.btn-del { background: none; border: 1px solid #DDB8B8; color: #8B3030; }
+.btn-del:hover { background: #FBF3F3; }
+
+/* ── TOAST ── */
+.toast {
+  position: fixed; bottom: 1.5rem; right: 1.5rem;
+  padding: 10px 16px; border-radius: var(--radius);
+  font-size: 13px; box-shadow: var(--shadow-lg);
+  z-index: 999; opacity: 0; transform: translateY(6px);
+  transition: all 0.22s; pointer-events: none;
+}
+.toast.show { opacity: 1; transform: translateY(0); }
+.toast.success { background: var(--teal); color: white; }
+.toast.error   { background: #8B3030; color: white; }
+
+/* ── FOOTER STRIP ── */
+.footer {
+  text-align: center; padding: 2rem;
+  font-size: 11px; color: var(--muted);
+  border-top: 1px solid var(--border-light);
+  margin-top: 2rem;
+}
+.footer a { color: var(--teal); text-decoration: none; }
+
+@media(max-width:768px){
+  .main{padding:1rem}
+  .stats{grid-template-columns:repeat(2,1fr)}
+  .header{padding:0 1rem}
+  .header-center{display:none}
+  .f-grid{grid-template-columns:1fr}
+  .f-field.full{grid-column:1}
+  .d-grid{grid-template-columns:1fr}
+  .page-top{flex-direction:column;align-items:flex-start;gap:8px}
+}
+</style>
+</head>
+<body>
+
+<div class="loading-screen" id="ls">
+  <div class="loading-logo">
+    <div class="loading-logo-name">SUWANDI</div>
+    <div class="loading-logo-sub">Grant Tracker</div>
+  </div>
+  <div class="spinner"></div>
+</div>
+
+<header class="header">
+  <div class="brand">
+    <div class="brand-logo">🌍</div>
+    <div class="brand-text">
+      <span class="brand-name">SUWANDI FOUNDATION</span>
+      <span class="brand-tag">educate · connect · empower</span>
+    </div>
+  </div>
+  <span class="header-center">Grant Tracker</span>
+  <button class="btn-add" onclick="openAdd()">+ Add Grant</button>
+</header>
+
+<main class="main">
+  <div class="page-top">
+    <div>
+      <div class="page-title">Funding Pipeline</div>
+      <div class="page-desc">Track, prioritize, and manage all grant opportunities.</div>
+    </div>
+    <span class="page-badge">Suwandi Foundation · 2026</span>
+  </div>
+
+  <div class="stats" id="stats">
+    <div class="stat s1"><div class="stat-label">Total Tracked</div><div class="stat-value">—</div></div>
+    <div class="stat s2"><div class="stat-label">High Priority</div><div class="stat-value">—</div><div class="stat-sub">requiring action</div></div>
+    <div class="stat s3"><div class="stat-label">Active / Eligible</div><div class="stat-value">—</div><div class="stat-sub">ready to apply</div></div>
+    <div class="stat s4"><div class="stat-label">Due in 90 Days</div><div class="stat-value">—</div><div class="stat-sub">upcoming deadlines</div></div>
+  </div>
+
+  <div class="filter-bar">
+    <span class="filter-label">Filter</span>
+    <div class="search-wrap">
+      <svg class="s-icon" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+      <input type="text" id="search" placeholder="Search..." oninput="render()">
+    </div>
+    <select id="f-priority" onchange="render()">
+      <option value="">All priorities</option>
+      <option>High Priority</option><option>Medium Priority</option>
+      <option>Low Priority</option><option>Cannot Apply</option>
+    </select>
+    <select id="f-topic" onchange="render()">
+      <option value="">All topics</option>
+      <option>Education</option><option>Environment</option>
+      <option>Women & Empowerment</option><option>Youth Development</option>
+      <option>Capacity Building</option><option>Cultural Exchange</option>
+      <option>General / Unrestricted</option>
+    </select>
+    <select id="f-funder" onchange="render()">
+      <option value="">All funder types</option>
+      <option>Federal Government</option><option>International Foundation</option>
+      <option>Private Foundation</option><option>Women-focused Fund</option>
+      <option>Corporate / CSR</option><option>Crowdfunding Platform</option>
+      <option>Community / Local Fund</option>
+    </select>
+    <select id="f-status" onchange="render()">
+      <option value="">All statuses</option>
+      <option>Research Needed</option><option>Eligible</option>
+      <option>In Progress</option><option>Submitted</option>
+      <option>Awarded</option><option>Rejected</option>
+    </select>
+    <select id="f-level" onchange="render()">
+      <option value="">All levels</option>
+      <option>International</option><option>National</option>
+      <option>Regional</option><option>Local</option>
+    </select>
+    <button class="btn-reset" onclick="resetFilters()">Clear all</button>
+  </div>
+
+  <div class="table-wrap">
+    <div class="table-topbar">
+      <span class="table-count" id="tcount">Loading...</span>
+      <span class="table-hint">Click a row to view details · Click headers to sort</span>
+    </div>
+    <div class="table-scroll">
+      <table>
+        <thead>
+          <tr>
+            <th onclick="sortBy('name')" id="th-name">Grant Name <span id="sa-name"></span></th>
+            <th onclick="sortBy('amount')" id="th-amount">Amount <span id="sa-amount"></span></th>
+            <th onclick="sortBy('funder_type')" id="th-funder_type">Funder Type <span id="sa-funder_type"></span></th>
+            <th onclick="sortBy('topic')" id="th-topic">Topic <span id="sa-topic"></span></th>
+            <th onclick="sortBy('priority')" id="th-priority">Priority <span id="sa-priority"></span></th>
+            <th onclick="sortBy('deadline')" id="th-deadline">Deadline <span id="sa-deadline"></span></th>
+            <th onclick="sortBy('status')" id="th-status">Status <span id="sa-status"></span></th>
+          </tr>
+        </thead>
+        <tbody id="tbody"></tbody>
+      </table>
+    </div>
+    <div class="empty" id="empty" style="display:none">
+      <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+      <p>No grants match your filters.</p>
+    </div>
+  </div>
+</main>
+
+<footer class="footer">
+  Suwandi Foundation Grant Tracker · <a href="https://suwandifoundation.org" target="_blank">suwandifoundation.org</a>
+</footer>
+
+<div class="overlay" id="overlay" onclick="closeOnBg(event)">
+  <div class="modal-detail" id="md" style="display:none">
+    <div class="modal-head">
+      <button class="modal-x" onclick="close()">✕</button>
+      <h2 id="d-name"></h2>
+      <div id="d-badges"></div>
+    </div>
+    <div class="modal-body" id="d-body"></div>
+    <div class="modal-foot">
+      <button class="btn btn-del" onclick="doDelete()">Delete</button>
+      <button class="btn btn-ghost" onclick="close()">Close</button>
+      <button class="btn btn-primary" onclick="editCurrent()">Edit</button>
+    </div>
+  </div>
+
+  <div class="modal-form" id="mf" style="display:none">
+    <div class="form-head">
+      <h2 id="form-title">Add Grant</h2>
+      <button class="modal-x" onclick="close()">✕</button>
+    </div>
+    <div class="form-body">
+      <div class="f-section">
+        <div class="f-section-title">Basic Information</div>
+        <div class="f-grid">
+          <div class="f-field full"><label>Grant Name <span class="req">*</span></label><input id="fn" placeholder="e.g. WomensNet Amber Grant"></div>
+          <div class="f-field"><label>Funder Name</label><input id="ff" placeholder="e.g. WomensNet"></div>
+          <div class="f-field"><label>Amount</label><input id="fa" placeholder="e.g. $10,000"></div>
+          <div class="f-field"><label>Funder Type</label>
+            <select id="fft"><option value="">Select...</option>
+              <option>Federal Government</option><option>International Foundation</option>
+              <option>Private Foundation</option><option>Women-focused Fund</option>
+              <option>Corporate / CSR</option><option>Crowdfunding Platform</option>
+              <option>Community / Local Fund</option></select></div>
+          <div class="f-field"><label>Funding Level</label>
+            <select id="ffl"><option value="">Select...</option>
+              <option>International</option><option>National</option>
+              <option>Regional</option><option>Local</option></select></div>
+          <div class="f-field"><label>Topic</label>
+            <select id="ftp"><option value="">Select...</option>
+              <option>Education</option><option>Environment</option>
+              <option>Women & Empowerment</option><option>Youth Development</option>
+              <option>Capacity Building</option><option>Cultural Exchange</option>
+              <option>General / Unrestricted</option></select></div>
+          <div class="f-field"><label>Priority</label>
+            <select id="fpr"><option value="">Select...</option>
+              <option>High Priority</option><option>Medium Priority</option>
+              <option>Low Priority</option><option>Cannot Apply</option></select></div>
+          <div class="f-field"><label>Status</label>
+            <select id="fst">
+              <option>Research Needed</option><option>Eligible</option>
+              <option>In Progress</option><option>Submitted</option>
+              <option>Awarded</option><option>Rejected</option></select></div>
+        </div>
+      </div>
+      <div class="f-section">
+        <div class="f-section-title">Timeline</div>
+        <div class="f-grid">
+          <div class="f-field"><label>Application Opens</label><input id="fo" type="date"></div>
+          <div class="f-field"><label>Deadline</label><input id="fd" type="date"></div>
+          <div class="f-field"><label>Notification Date</label><input id="fno" type="date"></div>
+          <div class="f-field"><label>Amount Received</label><input id="fr" placeholder="e.g. $10,000"></div>
+        </div>
+      </div>
+      <div class="f-section">
+        <div class="f-section-title">Application Details</div>
+        <div class="f-grid">
+          <div class="f-field full"><label>Eligibility Requirements</label><textarea id="feq" placeholder="Key eligibility criteria..."></textarea></div>
+          <div class="f-field full"><label>Required Materials</label><textarea id="fmt" placeholder="e.g. 2-page narrative, budget, 501(c)3 letter..."></textarea></div>
+          <div class="f-field full"><label>Reporting Requirements</label><input id="frp" placeholder="e.g. Quarterly reports"></div>
+          <div class="f-field full"><label>Notes & Flags</label><textarea id="fnt" placeholder="Additional notes, risks, or action items..."></textarea></div>
+        </div>
+      </div>
+    </div>
+    <div class="form-foot">
+      <button class="btn btn-ghost" onclick="close()">Cancel</button>
+      <button class="btn btn-primary" id="save-btn" onclick="saveGrant()">Save Grant</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const SEED = [
+  {name:"WomensNet Amber Grant",funder_name:"WomensNet",amount:"$10,000",funder_type:"Women-focused Fund",funding_level:"National",topic:"Education",priority:"High Priority",status:"Eligible",opens:null,deadline:"2026-09-30",notification:null,received:"",requirements:"Women-owned business or nonprofit. All categories eligible. Only two questions: describe your business and what you'd do with the money. Speak from the heart.",materials:"Short narrative answers to 2 questions only.",reporting:"Not specified",notes:"Applying for September Education Grant automatically enters you for the $25,000 year-end grant. Total potential: $35,000 from one application. PRIORITY NOW."},
+  {name:"WomensNet Education Grant ($25k Year-End)",funder_name:"WomensNet",amount:"Up to $25,000",funder_type:"Women-focused Fund",funding_level:"National",topic:"Education",priority:"High Priority",status:"Eligible",opens:"2026-09-01",deadline:"2026-09-30",notification:null,received:"",requirements:"September-specific education and childcare industry grant. Apply via main Amber Grant — select Education field.",materials:"Same as Amber Grant — one application covers both.",reporting:"Not specified",notes:"Bundled with Amber Grant. Do not apply separately. One submission = multiple chances."},
+  {name:"Australian Consulate-General Bali DAP",funder_name:"Australian Consulate-General Bali",amount:"~IDR 150,000,000",funder_type:"International Foundation",funding_level:"Local",topic:"Women & Empowerment",priority:"High Priority",status:"Research Needed",opens:null,deadline:null,notification:null,received:"",requirements:"Organizations based in Bali. Prioritizes gender equality, women's empowerment, environmental projects.",materials:"Full application via SmartyGrants platform. Detailed project budget required.",reporting:"Project completion report required.",notes:"2025-26 cycle closed. New cycle opens August-September 2026. PERFECT FIT — prepare materials now."},
+  {name:"Zendesk Tech for Good Impact Awards",funder_name:"Zendesk Foundation",amount:"$5,000–$50,000",funder_type:"Corporate / CSR",funding_level:"International",topic:"General / Unrestricted",priority:"Medium Priority",status:"Eligible",opens:null,deadline:"2026-07-15",notification:null,received:"",requirements:"Registered nonprofits globally. Not current/past Zendesk grantees. Focus: community connection, crisis resilience, or tech career pathways.",materials:"Online form only — cannot be saved, complete in one sitting.",reporting:"Not specified",notes:"Deadline July 15. Apply from community-building angle — Suwandi connects volunteers and students across cultures."},
+  {name:"Women's Empowerment International",funder_name:"Women's Empowerment International",amount:"Varies",funder_type:"Private Foundation",funding_level:"International",topic:"Women & Empowerment",priority:"Medium Priority",status:"Research Needed",opens:null,deadline:"2026-07-24",notification:null,received:"",requirements:"US 501(c)3 or equivalent. Focus on economic empowerment for women in poverty. LOI open until July 24, full application due August 8.",materials:"Letter of Inquiry (LOI) first, then full application.",reporting:"Grantee reporting required.",notes:"LOI deadline July 24. Submit LOI ASAP. Awards announced September 28."},
+  {name:"Biodiversity Conservation Grants Indonesia",funder_name:"ConservationGrants",amount:"$10,000–$150,000",funder_type:"International Foundation",funding_level:"National",topic:"Environment",priority:"Medium Priority",status:"Research Needed",opens:null,deadline:null,notification:null,received:"",requirements:"Civil society organizations legally registered in Indonesia. Projects up to 24 months.",materials:"Full proposal via ConservationGrants portal only.",reporting:"Structured reporting required.",notes:"Must apply through Agus as Indonesian-registered entity. Suwandi's environmental education curriculum fits well."},
+  {name:"Global Fund for Children",funder_name:"Global Fund for Children",amount:"Varies",funder_type:"International Foundation",funding_level:"International",topic:"Youth Development",priority:"Medium Priority",status:"Research Needed",opens:null,deadline:null,notification:null,received:"",requirements:"Community-based organizations working with marginalized children and youth. Rolling LOI submissions, reviewed June and December.",materials:"Letter of Inquiry (LOI) — submit anytime.",reporting:"Grantee reporting required.",notes:"Strong fit with Suwandi's grassroots model. Next review cycle December 2026."},
+  {name:"Tomberg & Brecher Charitable Fund",funder_name:"Tomberg & Brecher",amount:"$5,000–$20,000",funder_type:"Private Foundation",funding_level:"National",topic:"Education",priority:"Low Priority",status:"Research Needed",opens:"2026-07-01",deadline:"2026-09-08",notification:null,received:"",requirements:"Pilot programs, demonstration projects, new programs, or capacity building. Not operational expenses.",materials:"Letter of Interest required. Board member sponsorship gives priority.",reporting:"Project-specific reporting required.",notes:"Opens July 2026. Low application volume — good odds if eligible."},
+  {name:"GlobalGiving Platform",funder_name:"GlobalGiving",amount:"Varies",funder_type:"Crowdfunding Platform",funding_level:"International",topic:"General / Unrestricted",priority:"Medium Priority",status:"Research Needed",opens:null,deadline:null,notification:null,received:"",requirements:"Must pass rigorous due diligence vetting. Legally registered nonprofit. Platform retains 5–12% + 3% transaction fee.",materials:"Organization registration, program descriptions, impact data.",reporting:"Ongoing accountability required.",notes:"Long-term fundraising platform. Projects typically raise $90k+. Start vetting process early."},
+  {name:"AVPN Harmony in Diversity Fund",funder_name:"AVPN / Temasek Foundation",amount:"$50,000–$200,000",funder_type:"International Foundation",funding_level:"International",topic:"Cultural Exchange",priority:"Low Priority",status:"Research Needed",opens:null,deadline:null,notification:null,received:"",requirements:"Legally registered nonprofit in Southeast Asia. Must provide 2 years audited financial reports.",materials:"Full application with audited financial reports.",reporting:"Multi-year reporting required.",notes:"2026 deadline missed. Strong candidate for 2027. Start building relationship with AVPN now."},
+  {name:"Indika Foundation Grant",funder_name:"Indika Foundation",amount:"~$15,000",funder_type:"International Foundation",funding_level:"Regional",topic:"Youth Development",priority:"Cannot Apply",status:"Research Needed",opens:null,deadline:null,notification:null,received:"",requirements:"Must apply through Social Impact Incubator series. Only Agus can apply.",materials:"Full proposal for Bootcamp program.",reporting:"Implementation reporting during Bootcamp.",notes:"Cannot apply directly. Flag for Agus to pursue independently."},
+  {name:"U.S. Mission to Indonesia Small Grants",funder_name:"U.S. Embassy Jakarta",amount:"$30,000–$100,000",funder_type:"Federal Government",funding_level:"International",topic:"Cultural Exchange",priority:"Cannot Apply",status:"Research Needed",opens:null,deadline:null,notification:null,received:"",requirements:"US-based or Indonesia-based NGOs. Education partnerships, leadership development, US-Indonesian exchanges.",materials:"Full application package required.",reporting:"Formal reporting required.",notes:"Federal funding — high political risk under current US administration. Revisit if situation changes."}
+];
+
+let grants=[], currentId=null, sortKey='deadline', sortDir=1;
+const today=new Date().toISOString().slice(0,10);
+
+function init(){
+  const s=localStorage.getItem('sw_g2');
+  grants=s?JSON.parse(s):SEED.map((g,i)=>({...g,id:i+1}));
+  if(!s) save();
+  render();
+  document.getElementById('ls').classList.add('hidden');
+}
+function save(){localStorage.setItem('sw_g2',JSON.stringify(grants));}
+
+function fmt(d){
+  if(!d) return '—';
+  const[y,m,day]=d.split('-');
+  return ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][+m-1]+' '+(+day)+', '+y;
+}
+function dys(d){if(!d)return null;return Math.ceil((new Date(d)-new Date(today))/86400000);}
+
+function pbadge(p){
+  const m={'High Priority':'b-high','Medium Priority':'b-medium','Low Priority':'b-low','Cannot Apply':'b-cannot'};
+  return `<span class="badge ${m[p]||'b-low'}">${p||'—'}</span>`;
+}
+function sdot(s){
+  const m={'Research Needed':'d-research','Eligible':'d-eligible','In Progress':'d-progress','Submitted':'d-submitted','Awarded':'d-awarded','Rejected':'d-rejected'};
+  return `<span class="status-wrap"><span class="dot ${m[s]||'d-research'}"></span>${s||'—'}</span>`;
+}
+
+function getFiltered(){
+  const q=document.getElementById('search').value.toLowerCase();
+  const fp=document.getElementById('f-priority').value;
+  const ft=document.getElementById('f-topic').value;
+  const ff=document.getElementById('f-funder').value;
+  const fs=document.getElementById('f-status').value;
+  const fl=document.getElementById('f-level').value;
+  return grants.filter(g=>{
+    if(q&&!g.name.toLowerCase().includes(q)&&!(g.funder_name||'').toLowerCase().includes(q)&&!(g.topic||'').toLowerCase().includes(q))return false;
+    if(fp&&g.priority!==fp)return false;
+    if(ft&&g.topic!==ft)return false;
+    if(ff&&g.funder_type!==ff)return false;
+    if(fs&&g.status!==fs)return false;
+    if(fl&&g.funding_level!==fl)return false;
+    return true;
+  }).sort((a,b)=>{
+    let av=a[sortKey]||'',bv=b[sortKey]||'';
+    if(!av&&bv)return 1;if(av&&!bv)return -1;
+    return av<bv?-sortDir:av>bv?sortDir:0;
+  });
+}
+
+function render(){
+  const data=getFiltered();
+  const tbody=document.getElementById('tbody');
+  document.getElementById('tcount').innerHTML=`Showing <strong>${data.length}</strong> of <strong>${grants.length}</strong> grants`;
+  tbody.innerHTML='';
+  if(!data.length){document.getElementById('empty').style.display='block';return;}
+  document.getElementById('empty').style.display='none';
+  data.forEach(g=>{
+    const d=dys(g.deadline);
+    let dl='—';
+    if(g.deadline){
+      const near=d!==null&&d>=0&&d<=60;
+      const lbl=d===null?'':d<0?' (past)':d===0?' (TODAY!)':d<=30?` (${d}d)`:'';
+      dl=`<span class="${near?'deadline-near':''}">${fmt(g.deadline)}${lbl}</span>`;
+    }
+    const tr=document.createElement('tr');
+    tr.className='row';
+    tr.innerHTML=`
+      <td><div class="td-name">${g.name}</div><div class="td-funder">${g.funder_name||''}</div></td>
+      <td class="td-amount">${g.amount||'—'}</td>
+      <td style="font-size:12px;color:var(--muted)">${g.funder_type||'—'}</td>
+      <td><span class="chip">${g.topic||'—'}</span></td>
+      <td>${pbadge(g.priority)}</td>
+      <td>${dl}</td>
+      <td>${sdot(g.status)}</td>`;
+    tr.onclick=()=>openDetail(g.id);
+    tbody.appendChild(tr);
+  });
+  renderStats();
+  updateSort();
+}
+
+function renderStats(){
+  const high=grants.filter(g=>g.priority==='High Priority').length;
+  const active=grants.filter(g=>g.status==='Eligible'||g.status==='In Progress').length;
+  const soon=grants.filter(g=>{const d=dys(g.deadline);return d!==null&&d>=0&&d<=90;}).length;
+  document.getElementById('stats').innerHTML=`
+    <div class="stat s1"><div class="stat-label">Total Tracked</div><div class="stat-value">${grants.length}</div></div>
+    <div class="stat s2"><div class="stat-label">High Priority</div><div class="stat-value">${high}</div><div class="stat-sub">requiring action</div></div>
+    <div class="stat s3"><div class="stat-label">Active / Eligible</div><div class="stat-value">${active}</div><div class="stat-sub">ready to apply</div></div>
+    <div class="stat s4"><div class="stat-label">Due in 90 Days</div><div class="stat-value">${soon}</div><div class="stat-sub">upcoming deadlines</div></div>`;
+}
+
+function updateSort(){
+  ['name','amount','funder_type','topic','priority','deadline','status'].forEach(k=>{
+    const el=document.getElementById('sa-'+k),th=document.getElementById('th-'+k);
+    if(!el||!th)return;
+    el.textContent=k===sortKey?(sortDir===1?'↑':'↓'):'';
+    th.classList.toggle('sorted',k===sortKey);
+  });
+}
+function sortBy(k){sortKey===k?sortDir*=-1:(sortKey=k,sortDir=1);render();}
+
+function openDetail(id){
+  currentId=id;
+  const g=grants.find(x=>x.id===id);
+  document.getElementById('d-name').textContent=g.name;
+  document.getElementById('d-badges').innerHTML=pbadge(g.priority)+' '+sdot(g.status);
+  document.getElementById('d-body').innerHTML=`
+    <div class="d-section">
+      <div class="d-section-title">Overview</div>
+      <div class="d-grid">
+        <div class="d-item"><div class="d-key">Funder</div><div class="d-val">${g.funder_name||'—'}</div></div>
+        <div class="d-item"><div class="d-key">Amount</div><div class="d-val" style="font-weight:600;color:var(--teal-dark)">${g.amount||'—'}</div></div>
+        <div class="d-item"><div class="d-key">Funder Type</div><div class="d-val">${g.funder_type||'—'}</div></div>
+        <div class="d-item"><div class="d-key">Funding Level</div><div class="d-val">${g.funding_level||'—'}</div></div>
+        <div class="d-item"><div class="d-key">Topic</div><div class="d-val"><span class="chip">${g.topic||'—'}</span></div></div>
+        <div class="d-item"><div class="d-key">Amount Received</div><div class="d-val">${g.received||'—'}</div></div>
+      </div>
+    </div>
+    <div class="d-section">
+      <div class="d-section-title">Timeline</div>
+      <div class="d-grid">
+        <div class="d-item"><div class="d-key">Opens</div><div class="d-val">${fmt(g.opens)}</div></div>
+        <div class="d-item"><div class="d-key">Deadline</div><div class="d-val">${g.deadline?`<span class="${dys(g.deadline)<=60&&dys(g.deadline)>=0?'deadline-near':''}">${fmt(g.deadline)}</span>`:'—'}</div></div>
+        <div class="d-item"><div class="d-key">Notification</div><div class="d-val">${fmt(g.notification)}</div></div>
+        <div class="d-item"><div class="d-key">Reporting</div><div class="d-val">${g.reporting||'—'}</div></div>
+      </div>
+    </div>
+    ${g.requirements?`<div class="d-section"><div class="d-section-title">Eligibility Requirements</div><div class="d-box">${g.requirements}</div></div>`:''}
+    ${g.materials?`<div class="d-section"><div class="d-section-title">Required Materials</div><div class="d-box">${g.materials}</div></div>`:''}
+    ${g.notes?`<div class="d-section"><div class="d-section-title">Notes & Flags</div><div class="d-box">${g.notes}</div></div>`:''}`;
+  showModal('md');
+}
+
+function openAdd(){
+  currentId=null;
+  document.getElementById('form-title').textContent='Add Grant';
+  ['fn','ff','fa','fo','fd','fno','fr','feq','fmt','frp','fnt'].forEach(id=>{const el=document.getElementById(id);if(el)el.value='';});
+  ['fft','ffl','ftp','fpr'].forEach(id=>document.getElementById(id).value='');
+  document.getElementById('fst').value='Research Needed';
+  document.getElementById('save-btn').textContent='Save Grant';
+  document.getElementById('save-btn').disabled=false;
+  showModal('mf');
+}
+
+function editCurrent(){
+  const g=grants.find(x=>x.id===currentId);
+  document.getElementById('md').style.display='none';
+  document.getElementById('form-title').textContent='Edit Grant';
+  document.getElementById('fn').value=g.name||'';
+  document.getElementById('ff').value=g.funder_name||'';
+  document.getElementById('fa').value=g.amount||'';
+  document.getElementById('fft').value=g.funder_type||'';
+  document.getElementById('ffl').value=g.funding_level||'';
+  document.getElementById('ftp').value=g.topic||'';
+  document.getElementById('fpr').value=g.priority||'';
+  document.getElementById('fst').value=g.status||'Research Needed';
+  document.getElementById('fo').value=g.opens||'';
+  document.getElementById('fd').value=g.deadline||'';
+  document.getElementById('fno').value=g.notification||'';
+  document.getElementById('fr').value=g.received||'';
+  document.getElementById('feq').value=g.requirements||'';
+  document.getElementById('fmt').value=g.materials||'';
+  document.getElementById('frp').value=g.reporting||'';
+  document.getElementById('fnt').value=g.notes||'';
+  document.getElementById('save-btn').textContent='Save Changes';
+  document.getElementById('save-btn').disabled=false;
+  document.getElementById('mf').style.display='block';
+}
+
+function saveGrant(){
+  const name=document.getElementById('fn').value.trim();
+  if(!name){toast('Please enter a grant name.','error');return;}
+  const btn=document.getElementById('save-btn');
+  btn.textContent='Saving...';btn.disabled=true;
+  const data={
+    name,funder_name:document.getElementById('ff').value,
+    amount:document.getElementById('fa').value,
+    funder_type:document.getElementById('fft').value,
+    funding_level:document.getElementById('ffl').value,
+    topic:document.getElementById('ftp').value,
+    priority:document.getElementById('fpr').value,
+    status:document.getElementById('fst').value,
+    opens:document.getElementById('fo').value||null,
+    deadline:document.getElementById('fd').value||null,
+    notification:document.getElementById('fno').value||null,
+    received:document.getElementById('fr').value,
+    requirements:document.getElementById('feq').value,
+    materials:document.getElementById('fmt').value,
+    reporting:document.getElementById('frp').value,
+    notes:document.getElementById('fnt').value
+  };
+  if(currentId){
+    const i=grants.findIndex(x=>x.id===currentId);
+    grants[i]={...grants[i],...data};
+    toast('Grant updated!','success');
+  }else{
+    data.id=Date.now();
+    grants.push(data);
+    toast('Grant added!','success');
+  }
+  save();close();render();
+}
+
+function doDelete(){
+  const g=grants.find(x=>x.id===currentId);
+  if(!confirm(`Delete "${g.name}"?\n\nThis cannot be undone.`))return;
+  grants=grants.filter(x=>x.id!==currentId);
+  save();close();render();
+  toast('Grant deleted.','success');
+}
+
+function showModal(id){
+  document.getElementById('md').style.display='none';
+  document.getElementById('mf').style.display='none';
+  document.getElementById(id).style.display='block';
+  document.getElementById('overlay').classList.add('open');
+  document.body.style.overflow='hidden';
+}
+function close(){
+  document.getElementById('overlay').classList.remove('open');
+  document.getElementById('md').style.display='none';
+  document.getElementById('mf').style.display='none';
+  document.body.style.overflow='';
+}
+function closeOnBg(e){if(e.target===document.getElementById('overlay'))close();}
+function resetFilters(){
+  document.getElementById('search').value='';
+  ['f-priority','f-topic','f-funder','f-status','f-level'].forEach(id=>document.getElementById(id).value='');
+  render();
+}
+function toast(msg,type='success'){
+  const t=document.getElementById('toast');
+  t.textContent=msg;t.className=`toast ${type}`;
+  t.classList.add('show');setTimeout(()=>t.classList.remove('show'),3000);
+}
+document.addEventListener('keydown',e=>{if(e.key==='Escape')close();});
+init();
+</script>
+</body>
+</html>
